@@ -76,4 +76,4 @@ Keep the Cypress window open while you try other test files. Close the window wh
 
 ## Architecture
 
-![alt text](<architecture.jpeg>)
+![alt text](architecture.jpeg)
