@@ -1,10 +1,7 @@
 import { AuthApi } from '../../support/api/auth.api';
 import { CypressHttpClient } from '../../support/api/http-client';
 import { createTestUser } from '../../support/data/credentials';
-import {
-  apiErrorSchema,
-  extractAuthToken,
-} from '../../support/schemas/demoblaze.schemas';
+import { apiErrorSchema, extractAuthToken } from '../../support/schemas/demoblaze.schemas';
 describe('Verify a new user can create an account', () => {
   const auth = new AuthApi(new CypressHttpClient());
 
@@ -23,19 +20,16 @@ describe('Verify a new user can create an account', () => {
     beforeEach(() => {
       user = createTestUser();
 
-      auth
-        .signUp(user)
-        .its('status')
-        .should('equal', 200);
+      auth.signUp(user).its('status').should('equal', 200);
     });
 
     it('Verify the same account cannot be created twice', () => {
       auth.signUp(user).then((response) => {
         expect(response.status).to.equal(200);
 
-        expect(
-          apiErrorSchema.parse(response.body).errorMessage,
-        ).to.equal('This user already exist.');
+        expect(apiErrorSchema.parse(response.body).errorMessage).to.equal(
+          'This user already exist.',
+        );
       });
     });
 
@@ -48,9 +42,7 @@ describe('Verify a new user can create an account', () => {
       auth.login(wrongPasswordUser).then((response) => {
         expect(response.status).to.equal(200);
 
-        expect(
-          apiErrorSchema.parse(response.body).errorMessage,
-        ).to.equal('Wrong password.');
+        expect(apiErrorSchema.parse(response.body).errorMessage).to.equal('Wrong password.');
       });
     });
 
@@ -71,10 +63,7 @@ describe('Verify a new user can create an account', () => {
         auth.checkToken(token).then((response) => {
           expect(response.status).to.equal(200);
 
-          expect(response.body).to.have.nested.property(
-            'Item.username',
-            user.username,
-          );
+          expect(response.body).to.have.nested.property('Item.username', user.username);
         });
       });
     });

@@ -54,10 +54,7 @@ describe('Laptop purchase smoke test', () => {
       expect(request.body).to.deep.equal(expectedAuthPayload);
     });
 
-    cy.get('@signUpAlert').should(
-      'have.been.calledOnceWith',
-      'Sign up successful.',
-    );
+    cy.get('@signUpAlert').should('have.been.calledOnceWith', 'Sign up successful.');
 
     observeApi('POST', API_ROUTES.login, 'login');
     observeApi('POST', API_ROUTES.checkToken, 'checkToken');
@@ -70,31 +67,20 @@ describe('Laptop purchase smoke test', () => {
       expect(response?.statusCode).to.equal(200);
       expect(request.body).to.deep.equal(expectedAuthPayload);
 
-      expect(
-        authTokenResponseSchema.safeParse(response?.body).success,
-      ).to.equal(true);
+      expect(authTokenResponseSchema.safeParse(response?.body).success).to.equal(true);
     });
 
-    cy.wait('@checkToken')
-      .its('response.statusCode')
-      .should('equal', 200);
+    cy.wait('@checkToken').its('response.statusCode').should('equal', 200);
 
-    header
-      .loggedInUser()
-      .should('be.visible')
-      .and('have.text', `Welcome ${user.username}`);
+    header.loggedInUser().should('be.visible').and('have.text', `Welcome ${user.username}`);
 
     catalog.selectCategory('Laptops');
 
     catalog.openProduct(laptop.name);
 
-    product
-      .name()
-      .should('have.text', laptop.name);
+    product.name().should('have.text', laptop.name);
 
-    product
-      .price()
-      .should('contain.text', `$${laptop.price}`);
+    product.price().should('contain.text', `$${laptop.price}`);
 
     observeApi('POST', API_ROUTES.addToCart, 'addToCart');
 
@@ -104,14 +90,9 @@ describe('Laptop purchase smoke test', () => {
 
     product.addToCart();
 
-    cy.wait('@addToCart')
-      .its('response.statusCode')
-      .should('equal', 200);
+    cy.wait('@addToCart').its('response.statusCode').should('equal', 200);
 
-    cy.get('@addToCartAlert').should(
-      'have.been.calledOnceWith',
-      'Product added.',
-    );
+    cy.get('@addToCartAlert').should('have.been.calledOnceWith', 'Product added.');
 
     observeApi('POST', API_ROUTES.viewCart, 'viewCart');
 
@@ -119,13 +100,9 @@ describe('Laptop purchase smoke test', () => {
 
     cy.wait('@viewCart').its('response.statusCode').should('equal', 200);
 
-    cart
-      .rowFor(laptop.name)
-      .should('contain.text', laptop.price.toString());
+    cart.rowFor(laptop.name).should('contain.text', laptop.price.toString());
 
-    cart
-      .total()
-      .should('have.text', laptop.price.toString());
+    cart.total().should('have.text', laptop.price.toString());
 
     observeApi('POST', API_ROUTES.deleteCart, 'deleteCart');
 
@@ -133,18 +110,13 @@ describe('Laptop purchase smoke test', () => {
     checkout.fill(order);
     checkout.submit();
 
-    cy.wait('@deleteCart')
-      .its('response.statusCode')
-      .should('equal', 200);
+    cy.wait('@deleteCart').its('response.statusCode').should('equal', 200);
 
     checkout
       .receipt()
       .should('be.visible')
       .within(() => {
-        cy.get('h2').should(
-          'have.text',
-          'Thank you for your purchase!',
-        );
+        cy.get('h2').should('have.text', 'Thank you for your purchase!');
 
         cy.get('p')
           .should('contain.text', `Amount: ${laptop.price} USD`)
@@ -154,8 +126,6 @@ describe('Laptop purchase smoke test', () => {
 
     checkout.confirmReceipt();
 
-    checkout
-      .receipt()
-      .should('not.be.visible');
+    checkout.receipt().should('not.be.visible');
   });
 });

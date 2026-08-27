@@ -24,10 +24,7 @@ describe('Checkout form validation', () => {
     const cartItemId = crypto.randomUUID();
 
     // Create user
-    auth
-      .signUp(user)
-      .its('status')
-      .should('equal', 200);
+    auth.signUp(user).its('status').should('equal', 200);
 
     // Login
     auth.login(user).then((loginResponse) => {
@@ -53,9 +50,7 @@ describe('Checkout form validation', () => {
       cy.visit('/cart.html');
 
       // Verify product is in cart
-      cart
-        .rowFor('Sony vaio i5')
-        .should('be.visible');
+      cart.rowFor('Sony vaio i5').should('be.visible');
 
       // Capture browser alert
       cy.window().then((window) => {
@@ -112,18 +107,12 @@ describe('Checkout form validation', () => {
     );
 
     // Checkout should remain open
-    checkout
-      .root()
-      .should('be.visible');
+    checkout.root().should('be.visible');
 
     // Product should remain in cart
-    cart
-      .rowFor('Sony vaio i5')
-      .should('be.visible');
+    cart.rowFor('Sony vaio i5').should('be.visible');
 
     // Cart total should remain unchanged
-    cart
-      .total()
-      .should('have.text', '790');
+    cart.total().should('have.text', '790');
   });
 });

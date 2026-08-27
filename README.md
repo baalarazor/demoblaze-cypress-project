@@ -101,10 +101,6 @@ recording is off to keep generated files small.
 
 Keep the Cypress window open while you try other test files. Close the window when you are done.
 
-
 ## Architecture
 
-![alt text](<WhatsApp Image 2026-08-27 at 12.09.45.jpeg>)
-
-
-
+![alt text](<architecture.jpeg>)
