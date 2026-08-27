@@ -1,0 +1,33 @@
+{
+  "name": "demoblaze-cypress-quality-suite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Easy-to-run Cypress checks for creating an account, logging in, and buying a laptop on DemoBlaze.",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "cy:open": "cypress open",
+    "test:e2e": "cypress run",
+    "test:smoke": "cypress run --spec cypress/e2e/ui/laptop-purchase.smoke.cy.ts",
+    "test:api": "cypress run --spec \"cypress/e2e/api/**/*.cy.ts\"",
+    "test:ui": "cypress run --spec \"cypress/e2e/ui/**/*.cy.ts\"",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck",
+    "verify": "npm run format:check && npm run lint && npm run build && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "cypress": "15.21.0",
+    "eslint": "10.9.1",
+    "eslint-plugin-cypress": "7.0.1",
+    "prettier": "3.9.6",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.68.0",
+    "zod": "4.4.3"
+  }
+}
