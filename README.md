@@ -55,7 +55,51 @@ cypress/
     schemas/             Zod response validation
 ```
 
-![Test architecture](architecture.jpeg)
+
+```mermaid
+flowchart TB
+    Tests["Cypress Tests"]
+    Data["Test-data helpers"]
+    Schemas["Response schemas<br/>Check API responses"]
+    Observers["API observers"]
+    ApiHelpers["Service helpers<br"]
+
+    subgraph ComponentModel["Page Component Object Model"]
+        ComponentLayer["Component objects"]
+        Header["HeaderComponent"]
+        Catalog["CatalogComponent"]
+        Product["ProductComponent"]
+        Cart["CartComponent"]
+        SignUp["SignUpModal"]
+        Login["LoginModal"]
+        Checkout["CheckoutModal"]
+        Modal["ModalComponent<br/>Shared modal behaviour"]
+
+        ComponentLayer --> Header
+        ComponentLayer --> Catalog
+        ComponentLayer --> Product
+        ComponentLayer --> Cart
+        ComponentLayer --> SignUp
+        ComponentLayer --> Login
+        ComponentLayer --> Checkout
+        SignUp -->|uses| Modal
+        Login -->|uses| Modal
+        Checkout -->|uses| Modal
+    end
+
+    Website["DemoBlaze website"]
+    Api["DemoBlaze API"]
+
+    Data -->|uses| Tests
+    Tests -->|uses| ComponentLayer
+    Tests -->|uses| ApiHelpers
+    Tests -->|waits for requests| Observers
+    ApiHelpers --> Api
+    ComponentLayer -->|clicks and types| Website
+    Website -->|calls| Api
+    Observers -.->|watches| Api
+    Api -->|returns data| Schemas
+```
 
 ## Setup
 
@@ -67,6 +111,8 @@ npm ci
 ```
 
 Internet access is required because the tests use the public DemoBlaze website and API.
+
+
 
 ## Running the tests
 
