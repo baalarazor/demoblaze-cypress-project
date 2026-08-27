@@ -44,36 +44,59 @@ Cypress runs the account, login, and laptop-purchase journey without opening a b
 passing result ends with `1 passing`. A failure is shown in red with the step that did not work.
 
 Internet access is required because these checks use the public DemoBlaze website.
+Which command should I use?
 
-## Which command should I use?
+If you are unsure, start with npm run test:smoke. Use npm run verify when you want to run the complete quality check.
 
-If you are unsure, start with `npm run test:smoke`. Use `npm run verify` when you want the most
-complete project check.
+| Command                | In plain English                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `npm run test:smoke`   | Runs the main smoke tests covering signup, login, and the complete laptop purchase journey. |
+| `npm run cy:open`      | Opens Cypress so you can select a test and watch it run in the browser.                     |
+| `npm run test:ui`      | Runs all UI tests that interact with the website.                                           |
+| `npm run test:api`     | Runs all API tests for signup, login, authentication, and error scenarios.                  |
+| `npm run test:e2e`     | Runs all Cypress tests, including both UI and API tests.                                    |
+| `npm run verify`       | Runs formatting, linting, build checks, and all Cypress tests.                              |
+| `npm run format:check` | Checks that the project files follow the required Prettier formatting.                      |
+| `npm run lint`         | Checks the code for potential mistakes and Cypress/TypeScript issues.                       |
+| `npm run build`        | Checks that the TypeScript project compiles successfully.                                   |
 
-| Command                | In plain English                                                        |
-| ---------------------- | ----------------------------------------------------------------------- |
-| `npm run test:smoke`   | Runs only the main account, login, and laptop-purchase journey.         |
-| `npm run cy:open`      | Opens Cypress so you can choose a check and watch it run in a browser.  |
-| `npm run test:ui`      | Runs every check that uses the visible website.                         |
-| `npm run test:api`     | Checks the services behind the website, including safe error cases.     |
-| `npm run test:e2e`     | Runs every Cypress browser and service check.                           |
-| `npm run verify`       | Runs formatting, code-quality, build, and every Cypress check.          |
-| `npm run format:check` | Checks that project files follow the agreed layout and spacing.         |
-| `npm run lint`         | Looks for likely mistakes and unreliable Cypress patterns.              |
-| `npm run build`        | Confirms that the TypeScript code is valid and all pieces fit together. |
+You can run an individual Cypress test file when developing or debugging.
 
-When a browser check fails, Cypress normally saves a picture in `cypress/screenshots/`. Video
-recording is off to keep generated files small.
+### API tests
 
-### Want to watch a test run?
+### Login API:
 
-1. Run `npm run cy:open`.
-2. Choose E2E Testing.
-3. Choose an available browser and select Start E2E Testing.
-4. Select a test file. Choose `laptop-purchase.smoke.cy.ts` to watch the main purchase journey.
+```bash
+npx cypress run --spec "cypress/e2e/api/login.api.cy.ts"
+```
 
-Keep the Cypress window open while you try other test files. Close the window when you are done.
+### Signup API:
 
-## Architecture
+```bash
+npx cypress run --spec "cypress/e2e/api/signup.api.cy.ts"
+UI tests
+```
+
+### Checkout negative test:
+
+```bash
+npx cypress run --spec "cypress/e2e/ui/checkout-negative.cy.ts"
+```
+
+### Laptop purchase smoke test:
+
+```bash
+npx cypress run --spec "cypress/e2e/ui/laptop-purchase.smoke.cy.ts"
+```
+
+### Run a single UI test with Chrome
+
+### Checkout negative test:
+
+```bash
+npx cypress run --spec "cypress/e2e/ui/checkout-negative.cy.ts" --headed --browser chrome
+```
+
+### Architecture
 
 ![alt text](architecture.jpeg)
