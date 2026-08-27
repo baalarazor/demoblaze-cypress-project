@@ -4,6 +4,10 @@ import { ModalComponent } from './modal.component';
 export class LoginModal {
   private readonly modal = new ModalComponent('#logInModal');
 
+  root() {
+    return this.modal.root();
+  }
+
   fill(credentials: Credentials) {
     this.modal.ready().within(() => {
       cy.get('#loginusername').clear();

@@ -1,102 +1,99 @@
-## Quick start for a first-time user
+# DemoBlaze Cypress Test Suite
 
-### 1. Install Node.js
+This project contains API and browser-based Cypress tests for DemoBlaze authentication, cart, and checkout behavior.
 
-Node.js is the program that runs Cypress and the other project tools. Install the current Node.js 24
-LTS release from [nodejs.org](https://nodejs.org).
+## What is essential to test, and why?
 
-Then open Terminal on macOS/Linux or PowerShell on Windows. These are text-based apps where you can
-type commands. Check the installation:
+The suite prioritizes the parts of the purchase journey where a failure would prevent a customer from buying a product or could show an incorrect charge.
+
+| Area                | Essential coverage                                                                           | Why it matters                                                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Authentication      | Signup, successful login, wrong username, wrong password, and both fields wrong              | Customers must be able to create and access an account, while invalid credentials must never create an authenticated session. |
+| Cart                | Empty, 1, 2, 3+, and 10+ item carts; duplicate products; removal; totals; customer isolation | Cart boundaries, repeated products, destructive actions, and ownership directly affect what each customer sees and pays.      |
+| Checkout            | 1, 2, multiple, and 10+ item orders; receipt amount                                          | The purchase flow must work for both common and larger orders, and the receipt must agree with the cart total.                |
+| Checkout validation | Missing name, missing card, both missing, and cart preservation after failure                | Required payment details must be rejected safely. A validation failure must not lose or alter the customer's cart.            |
+| End-to-end journey  | Signup through laptop purchase                                                               | One smoke path proves that the major services and UI screens work together, rather than only in isolation.                    |
+
+## Test suites
+
+| File                                         | Coverage                                                                                                             |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `cypress/e2e/ui/auth.smoke.cy.ts`            | Signup, login, wrong username, wrong password, and wrong username plus password                                      |
+| `cypress/e2e/ui/cart.regression.cy.ts`       | 12 tests covering empty through 10+ item carts, duplicates, removal, totals, checkout access, and customer isolation |
+| `cypress/e2e/ui/checkout.regression.cy.ts`   | 1, 2, multiple, and 10+ item checkout, including receipt amount validation                                           |
+| `cypress/e2e/ui/checkout-negative.cy.ts`     | Missing required data and preservation of UI and server-side cart state after failure                                |
+| `cypress/e2e/ui/laptop-purchase.smoke.cy.ts` | Complete signup-to-purchase customer journey                                                                         |
+| `cypress/e2e/api/login.api.cy.ts`            | Signup and authentication API behavior, including token validation                                                   |
+
+
+## How the tests were designed, and why
+
+- Each test creates a unique account. Tests do not depend on execution order or data left by another test, so they remain safe to run alone or in parallel.
+- Cart-focused tests seed their preconditions through the API and validate behavior through the browser. This keeps setup fast while still testing the page the customer uses.
+- Authentication tests exercise the UI and observe the related API request. This verifies both the visible outcome and important request/response behavior without duplicating the API-only suite.
+- Page objects contain selectors and common interactions. Specs describe behavior, while selector changes remain localized to reusable components.
+- The quantity cases deliberately cover 1, 2, 3+, and 10+ items. These represent a minimum, a small aggregation, a collection beyond a pair, and a larger-cart boundary.
+- Empty-cart checks verify that the cart renders safely, the checkout modal can be opened through Place Order, and deleting an already-empty cart remains an idempotent API operation.
+- Duplicate-product coverage verifies DemoBlaze's row-based quantity behavior and confirms that every repeated product contributes to the total.
+- Large-cart removal checks that deleting one product from a 10+ item cart removes only the selected row and recalculates the total correctly.
+- Customer-isolation coverage switches between two authenticated users and verifies that neither customer can see the other customer's products.
+- Expected totals are calculated from independent product test data. The price-calculation test also sums prices rendered in the cart and compares that result with the displayed total.
+- Receipt validation compares the receipt amount with the cart total captured before purchase. It does not rely only on checking that a success dialog appeared.
+- Negative checkout tests verify the alert and modal behavior. The preservation test then checks the cart through both the UI and API to confirm that failed validation caused no data loss.
+- Password values are hidden from Cypress command logging, following the existing project convention.
+
+## Project structure
+
+```text
+cypress/
+  e2e/
+    api/                 API specifications
+    ui/                  Browser-based specifications
+  support/
+    api/                 HTTP clients, routes, and intercept helpers
+    components/          Reusable page and modal objects
+    data/                Users, orders, and product test data
+    schemas/             Zod response validation
+```
+
+![Test architecture](architecture.jpeg)
+
+## Setup
+
+Install Node.js 24 or later, then install the locked dependencies:
 
 ```bash
 node --version
-npm --version
-```
-
-The first command should start with `v24`. The second command prints the installed npm version. npm
-is included with Node.js.
-
-### 2. Open the project folder in Terminal or PowerShell
-
-Use `cd` to move into the folder that contains this README. Replace the example path with the real
-location on your computer:
-
-```bash
-cd path/to/talon-project-baala
-```
-
-### 3. Install the project tools
-
-```bash
 npm ci
 ```
 
-This installs the exact versions listed in `package-lock.json`. The first install can take a few
-minutes because Cypress also downloads its browser test program.
+Internet access is required because the tests use the public DemoBlaze website and API.
 
-### 4. Run the main customer journey
+## Running the tests
 
-```bash
-npm run test:smoke
-```
+| Command                | Purpose                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------ |
+| `npm run test:smoke`   | Runs both UI smoke specifications: authentication and the complete laptop purchase journey |
+| `npm run test:ui`      | Runs all browser-based tests                                                               |
+| `npm run test:api`     | Runs all API tests                                                                         |
+| `npm run test:e2e`     | Runs the complete API and UI suite                                                         |
+| `npm run cy:open`      | Opens the interactive Cypress runner                                                       |
+| `npm run format:check` | Checks Prettier formatting                                                                 |
+| `npm run lint`         | Runs ESLint                                                                                |
+| `npm run build`        | Runs the TypeScript compiler check                                                         |
+| `npm run verify`       | Runs formatting, linting, TypeScript, and all Cypress tests                                |
 
-Cypress runs the account, login, and laptop-purchase journey without opening a browser window. A
-passing result ends with `1 passing`. A failure is shown in red with the step that did not work.
-
-Internet access is required because these checks use the public DemoBlaze website.
-Which command should I use?
-
-If you are unsure, start with npm run test:smoke. Use npm run verify when you want to run the complete quality check.
-
-| Command                | In plain English                                                                            |
-| ---------------------- | ------------------------------------------------------------------------------------------- |
-| `npm run test:smoke`   | Runs the main smoke tests covering signup, login, and the complete laptop purchase journey. |
-| `npm run cy:open`      | Opens Cypress so you can select a test and watch it run in the browser.                     |
-| `npm run test:ui`      | Runs all UI tests that interact with the website.                                           |
-| `npm run test:api`     | Runs all API tests for signup, login, authentication, and error scenarios.                  |
-| `npm run test:e2e`     | Runs all Cypress tests, including both UI and API tests.                                    |
-| `npm run verify`       | Runs formatting, linting, build checks, and all Cypress tests.                              |
-| `npm run format:check` | Checks that the project files follow the required Prettier formatting.                      |
-| `npm run lint`         | Checks the code for potential mistakes and Cypress/TypeScript issues.                       |
-| `npm run build`        | Checks that the TypeScript project compiles successfully.                                   |
-
-You can run an individual Cypress test file when developing or debugging.
-
-### API tests
-
-### Login API:
+Run one suite during development:
 
 ```bash
-npx cypress run --spec "cypress/e2e/api/login.api.cy.ts"
-```
-
-### Signup API:
-
-```bash
-npx cypress run --spec "cypress/e2e/api/signup.api.cy.ts"
-UI tests
-```
-
-### Checkout negative test:
-
-```bash
+npx cypress run --spec "cypress/e2e/ui/auth.smoke.cy.ts"
+npx cypress run --spec "cypress/e2e/ui/cart.regression.cy.ts"
+npx cypress run --spec "cypress/e2e/ui/checkout.regression.cy.ts"
 npx cypress run --spec "cypress/e2e/ui/checkout-negative.cy.ts"
 ```
 
-### Laptop purchase smoke test:
+To watch a suite run in Chrome:
 
 ```bash
-npx cypress run --spec "cypress/e2e/ui/laptop-purchase.smoke.cy.ts"
+npx cypress run --spec "cypress/e2e/ui/cart.regression.cy.ts" --headed --browser chrome
 ```
-
-### Run a single UI test with Chrome
-
-### Checkout negative test:
-
-```bash
-npx cypress run --spec "cypress/e2e/ui/checkout-negative.cy.ts" --headed --browser chrome
-```
-
-### Architecture
-
-![alt text](architecture.jpeg)

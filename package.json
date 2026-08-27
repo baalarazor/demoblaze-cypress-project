@@ -1,5 +1,5 @@
 {
-  "name": "talon-project-baala",
+  "name": "demoblaze-cypress-project",
   "version": "1.0.0",
   "private": true,
   "description": "Easy-to-run Cypress checks for creating an account, logging in, and buying a laptop on DemoBlaze.",
@@ -10,7 +10,7 @@
   "scripts": {
     "cy:open": "cypress open",
     "test:e2e": "cypress run",
-    "test:smoke": "cypress run --spec cypress/e2e/ui/laptop-purchase.smoke.cy.ts",
+    "test:smoke": "cypress run --spec \"cypress/e2e/ui/*.smoke.cy.ts\"",
     "test:api": "cypress run --spec \"cypress/e2e/api/**/*.cy.ts\"",
     "test:ui": "cypress run --spec \"cypress/e2e/ui/**/*.cy.ts\"",
     "lint": "eslint . --max-warnings 0",

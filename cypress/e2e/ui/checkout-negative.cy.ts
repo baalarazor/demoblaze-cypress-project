@@ -5,7 +5,7 @@ import { CartComponent } from '../../support/components/cart.component';
 import { CheckoutModal } from '../../support/components/checkout.modal';
 import { createTestUser } from '../../support/data/credentials';
 import { createOrderData } from '../../support/data/order-data';
-import { extractAuthToken } from '../../support/schemas/demoblaze.schemas';
+import { cartResponseSchema, extractAuthToken } from '../../support/schemas/demoblaze.schemas';
 
 describe('Checkout form validation', () => {
   const http = new CypressHttpClient();
@@ -17,6 +17,7 @@ describe('Checkout form validation', () => {
   const checkout = new CheckoutModal();
 
   let user: ReturnType<typeof createTestUser>;
+  let token: string;
 
   beforeEach(() => {
     user = createTestUser();
@@ -28,7 +29,7 @@ describe('Checkout form validation', () => {
 
     // Login
     auth.login(user).then((loginResponse) => {
-      const token = extractAuthToken(loginResponse.body);
+      token = extractAuthToken(loginResponse.body);
 
       // Open application
       cy.visit('/');
@@ -92,10 +93,27 @@ describe('Checkout form validation', () => {
     );
   });
 
-  it('Verify invalid checkout details do not remove the product or change the cart total', () => {
+  it('Verify checkout shows an error when the name and card number are not provided', () => {
     checkout.fill(
       createOrderData({
         name: '',
+        card: '',
+      }),
+    );
+
+    checkout.submit();
+
+    cy.get('@checkoutValidationAlert').should(
+      'have.been.calledWith',
+      'Please fill out Name and Creditcard.',
+    );
+    checkout.root().should('be.visible');
+  });
+
+  it('Verify a failed checkout preserves the cart', () => {
+    checkout.fill(
+      createOrderData({
+        card: '',
       }),
     );
 
@@ -109,10 +127,15 @@ describe('Checkout form validation', () => {
     // Checkout should remain open
     checkout.root().should('be.visible');
 
-    // Product should remain in cart
+    // Close the validation modal and verify the UI cart is unchanged
+    checkout.close();
     cart.rowFor('Sony vaio i5').should('be.visible');
-
-    // Cart total should remain unchanged
     cart.total().should('have.text', '790');
+
+    // Verify the failed UI action did not remove the server-side cart item
+    cartApi.viewCart(token).then((response) => {
+      expect(response.status).to.equal(200);
+      expect(cartResponseSchema.parse(response.body).Items).to.have.length(1);
+    });
   });
 });

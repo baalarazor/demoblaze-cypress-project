@@ -21,6 +21,10 @@ export class CheckoutModal {
     this.modal.button(/^Purchase$/).click();
   }
 
+  close() {
+    this.modal.button(/^Close$/).click();
+  }
+
   receipt() {
     return cy.get('.sweet-alert');
   }

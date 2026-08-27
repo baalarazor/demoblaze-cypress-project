@@ -1,6 +1,6 @@
 export class CartComponent {
   rows() {
-    return cy.get('#tbodyid tr');
+    return cy.get('#tbodyid').find<HTMLTableRowElement>('tr');
   }
 
   rowFor(productName: string) {
@@ -17,5 +17,17 @@ export class CartComponent {
 
   openCheckout() {
     this.placeOrderButton().should('be.visible').click();
+  }
+
+  remove(productName: string) {
+    this.rowFor(productName)
+      .contains('a', /^Delete$/)
+      .click();
+  }
+
+  prices() {
+    return this.rows().then(($rows) =>
+      [...$rows].map((row) => Number(row.cells[2]?.textContent?.trim())),
+    );
   }
 }

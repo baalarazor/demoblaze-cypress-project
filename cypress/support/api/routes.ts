@@ -3,6 +3,7 @@ export const API_ROUTES = {
   byCategory: '/bycat',
   checkToken: '/check',
   deleteCart: '/deletecart',
+  deleteItem: '/deleteitem',
   entries: '/entries',
   login: '/login',
   signUp: '/signup',
