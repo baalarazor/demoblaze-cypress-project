@@ -25,7 +25,6 @@ The suite prioritizes the parts of the purchase journey where a failure would pr
 | `cypress/e2e/ui/laptop-purchase.smoke.cy.ts` | Complete signup-to-purchase customer journey                                                                         |
 | `cypress/e2e/api/login.api.cy.ts`            | Signup and authentication API behavior, including token validation                                                   |
 
-
 ## How the tests were designed, and why
 
 - Each test creates a unique account. Tests do not depend on execution order or data left by another test, so they remain safe to run alone or in parallel.
