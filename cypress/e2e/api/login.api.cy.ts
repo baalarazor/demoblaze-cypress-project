@@ -52,7 +52,7 @@ describe('Verify a new user can create an account', () => {
 
         const token = extractAuthToken(response.body);
 
-        expect(token).to.not.be.empty;
+        expect(token).not.to.equal('');
       });
     });
 

@@ -1,5 +1,5 @@
 {
-  "name": "demoblaze-cypress-quality-suite",
+  "name": "talon-project-baala",
   "version": "1.0.0",
   "private": true,
   "description": "Easy-to-run Cypress checks for creating an account, logging in, and buying a laptop on DemoBlaze.",
