@@ -1,30 +1,3 @@
-# DemoBlaze laptop-purchase checks
-
-This project checks that a shopper can create an account, log in, choose a laptop, add it to the
-cart, and finish checkout.
-
-The checks are written with [Cypress](https://www.cypress.io/), a tool that controls a web browser
-and checks what a user sees. You do not need previous Cypress experience to run this project.
-
-## What this project checks
-
-The main check follows the complete customer story:
-
-1. Create a brand-new account.
-2. Log in with that account.
-3. Open the laptop category.
-4. Choose a Sony Vaio i5 and confirm its price.
-5. Add the laptop to the cart.
-6. Complete the practice checkout.
-7. Confirm the receipt and make sure the cart is empty.
-
-Smaller checks cover the most important mistakes too: duplicate signup, a wrong password, an account
-that does not exist, and missing checkout details.
-
-> **Please use fake data only.** DemoBlaze is a shared public practice site. It does not let us
-> remove test accounts, so every run creates a new account with a name starting with `qa_`. Never
-> enter a real name, password, address, or card number.
-
 ## Quick start for a first-time user
 
 ### 1. Install Node.js
