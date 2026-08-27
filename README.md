@@ -49,7 +49,7 @@ Use `cd` to move into the folder that contains this README. Replace the example 
 location on your computer:
 
 ```bash
-cd path/to/cypress-project
+cd path/to/talon-project-baala
 ```
 
 ### 3. Install the project tools
@@ -95,91 +95,16 @@ recording is off to keep generated files small.
 ### Want to watch a test run?
 
 1. Run `npm run cy:open`.
-2. Choose **E2E Testing**.
-3. Choose an available browser and select **Start E2E Testing**.
+2. Choose E2E Testing.
+3. Choose an available browser and select Start E2E Testing.
 4. Select a test file. Choose `laptop-purchase.smoke.cy.ts` to watch the main purchase journey.
 
 Keep the Cypress window open while you try other test files. Close the window when you are done.
 
-## Why these checks come first
 
-The assignment has a tight deadline, so the suite protects the most important customer and business
-risks first.
+## Architecture
 
-| Importance | What is checked                                            | Why it matters                                                   |
-| ---------- | ---------------------------------------------------------- | ---------------------------------------------------------------- |
-| Must-have  | New account, login, laptop, cart, checkout, and empty cart | A failure here stops the main buying journey.                    |
-| Must-have  | Login, product, and cart services behind the website       | The screen can look healthy even when its data service is wrong. |
-| Important  | Wrong or missing login and checkout details                | Customers need a clear, safe result when they make a mistake.    |
+![alt text](<WhatsApp Image 2026-08-27 at 12.09.45.jpeg>)
 
-## How the project is organised
 
-The test code is split into small parts so a change in one area does not force changes everywhere:
 
-- **Screen helpers** know where buttons and fields are and how to use them. Engineers often call
-  these Page or Component Objects.
-- **Service helpers** send requests to the services behind the website. They keep request details out
-  of the customer-story checks.
-- **Test-data helpers** create fake users, checkout details, and unique cart IDs.
-- **Response checkers** confirm that returned data has the expected fields and types, not merely a
-  successful status number.
-
-This design follows SOLID ideas in a practical way: each part has one clear job, parts depend on small
-interfaces, and new pages or service areas can be added without rewriting the existing journey.
-
-## How the checks stay reliable
-
-- Every new account receives a random ending, so two runs should not use the same account.
-- Every cart entry receives its own unique ID.
-- A test that adds an item for setup also removes it and confirms the cart is empty.
-- Checks wait for a named website response or a visible screen change. They do not pause for a
-  guessed number of seconds.
-- A command-line run may retry one failed browser check because DemoBlaze is a public service.
-  Interactive runs do not retry, which makes local investigation clearer.
-- Tests can run in any order and do not need a shared account from an earlier test.
-
-## Time limits
-
-The limits are intentionally visible:
-
-| Activity                       | Default limit |
-| ------------------------------ | ------------: |
-| Normal on-screen action        |    12 seconds |
-| Sending a service request      |    12 seconds |
-| Waiting for a service response |    20 seconds |
-| Loading a page                 |    40 seconds |
-
-An engineer can temporarily change the API request limit without editing the code:
-
-```bash
-API_TIMEOUT_MS=15000 npm run test:e2e
-```
-
-## Using a different test environment
-
-Most readers can skip this section. Engineers can point the suite at a staging copy of the store:
-
-```bash
-DEMOBLAZE_BASE_URL=https://store.example.test \
-DEMOBLAZE_API_URL=https://api.example.test \
-npm run test:e2e
-```
-
-Do not commit `cypress.env.json`; the project ignores it to reduce the chance of committing a secret.
-This suite does not need real or production login details.
-
-## Troubleshooting
-
-- **`npm ci` says `package-lock.json` is missing:** make sure the whole project was downloaded or
-  copied, including that file.
-- **Cypress says its program is missing:** run `npx cypress install`, followed by
-  `npx cypress verify`.
-- **The website cannot be reached:** open [DemoBlaze](https://www.demoblaze.com) in your normal
-  browser. Check your internet connection, VPN, proxy, DNS, and firewall.
-- **One live request times out:** try that group of checks once more. If it keeps failing, record it
-  as a website availability problem instead of adding a fixed pause.
-- **macOS blocks Cypress:** open System Settings → Privacy & Security, allow the signed Cypress app,
-  and run `npx cypress verify` again.
-- **Linux reports missing software libraries:** follow the
-  [official Cypress Linux prerequisites](https://docs.cypress.io/app/get-started/install-cypress#Linux-Prerequisites)
-  for your Linux version.
