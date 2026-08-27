@@ -9,7 +9,7 @@ import { ProductComponent } from '../../support/components/product.component';
 import { SignUpModal } from '../../support/components/sign-up.modal';
 import { createTestUser, encodeDemoBlazePassword } from '../../support/data/credentials';
 import { createOrderData } from '../../support/data/order-data';
-import {authTokenResponseSchema} from '../../support/schemas/demoblaze.schemas';
+import { authTokenResponseSchema } from '../../support/schemas/demoblaze.schemas';
 
 describe('Laptop purchase smoke test', () => {
   const header = new HeaderComponent();
