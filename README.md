@@ -55,7 +55,6 @@ cypress/
     schemas/             Zod response validation
 ```
 
-
 ```mermaid
 flowchart TB
     Tests["Cypress Tests"]
@@ -111,8 +110,6 @@ npm ci
 ```
 
 Internet access is required because the tests use the public DemoBlaze website and API.
-
-
 
 ## Running the tests
 
